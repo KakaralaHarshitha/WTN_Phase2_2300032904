@@ -1,0 +1,174 @@
+{
+  "info": {
+    "name": "ShopNova E-Commerce Microservices",
+    "description": "Postman collection covering all 7 Spring Boot microservices for ShopNova.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "token", "value": "" },
+    { "key": "orderNumber", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. AuthService (8081)",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:8081/api/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test Student\",\n  \"email\": \"your-email@example.com\",\n  \"password\": \"your-password\",\n  \"phone\": \"9876543211\",\n  \"city\": \"Hyderabad\"\n}" }
+          }
+        },
+        {
+          "name": "Login (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:8081/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"your-email@example.com\",\n  \"password\": \"your-password\"\n}" }
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:8081/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"your-email@example.com\",\n  \"password\": \"your-password\"\n}" }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "http://localhost:8081/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. ProductService (8082)",
+      "item": [
+        { "name": "List All Products", "request": { "method": "GET", "url": "http://localhost:8082/api/products/all" } },
+        { "name": "Search & Filter Products", "request": { "method": "GET", "url": "http://localhost:8082/api/products?search=Sony&minPrice=5000&maxPrice=40000" } },
+        { "name": "Get Categories", "request": { "method": "GET", "url": "http://localhost:8082/api/products/categories" } },
+        { "name": "Get Product Details", "request": { "method": "GET", "url": "http://localhost:8082/api/products/1" } },
+        {
+          "name": "Submit Review",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:8082/api/products/1/reviews",
+            "body": { "mode": "raw", "raw": "{\n  \"rating\": 5,\n  \"title\": \"Awesome Sound\",\n  \"comment\": \"Crystal clear ANC headphones!\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. CartService (8083)",
+      "item": [
+        {
+          "name": "Add Product to Cart",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:8083/api/cart/items",
+            "body": { "mode": "raw", "raw": "{\n  \"productId\": 1,\n  \"quantity\": 1\n}" }
+          }
+        },
+        {
+          "name": "View Cart",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "http://localhost:8083/api/cart"
+          }
+        },
+        {
+          "name": "Update Cart Quantity",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:8083/api/cart/items/1",
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 2\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. OrderService (8084)",
+      "item": [
+        {
+          "name": "Checkout (Success)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:8084/api/orders/checkout",
+            "body": { "mode": "raw", "raw": "{\n  \"idempotencyKey\": \"PM-DEMO-001\",\n  \"shippingName\": \"Harshitha\",\n  \"shippingPhone\": \"9123456789\",\n  \"shippingAddress\": \"Flat 402, Green Park\",\n  \"shippingCity\": \"Hyderabad\",\n  \"shippingState\": \"Telangana\",\n  \"shippingPincode\": \"500081\",\n  \"paymentMethod\": \"UPI\",\n  \"mockUpiId\": \"harshitha@upi\",\n  \"simulateFailure\": false\n}" }
+          }
+        },
+        {
+          "name": "My Orders",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "http://localhost:8084/api/orders/my-orders"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. PaymentService (8085)",
+      "item": [
+        {
+          "name": "My Payments",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "http://localhost:8085/api/payments/my-payments"
+          }
+        },
+        {
+          "name": "Admin Payment Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "http://localhost:8085/api/payments/admin/stats"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. InventoryService (8086)",
+      "item": [
+        { "name": "Get All Inventory", "request": { "method": "GET", "url": "http://localhost:8086/api/inventory" } },
+        { "name": "Get Product Stock", "request": { "method": "GET", "url": "http://localhost:8086/api/inventory/1" } }
+      ]
+    },
+    {
+      "name": "7. DeliveryService (8087)",
+      "item": [
+        {
+          "name": "Track Order",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "http://localhost:8087/api/deliveries/order/{{orderNumber}}"
+          }
+        },
+        {
+          "name": "Update Stage (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:8087/api/deliveries/order/{{orderNumber}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"SHIPPED\",\n  \"location\": \"Hyderabad Sorting Hub\"\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}
