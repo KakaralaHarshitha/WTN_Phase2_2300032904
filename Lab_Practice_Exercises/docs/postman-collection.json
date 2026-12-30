@@ -1,0 +1,11 @@
+{
+  "info": {"name": "Wipro Student API","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "item": [
+    {"name":"List Students","request":{"method":"GET","url":"http://localhost:8081/api/students"}},
+    {"name":"Create Student","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"name\":\"Harshitha\",\"email\":\"harshitha@example.com\",\"department\":\"CSE\"}"},"url":"http://localhost:8081/api/students"}},
+    {"name":"Search Students","request":{"method":"GET","url":"http://localhost:8081/api/students/search?q=Har"}},
+    {"name":"List Courses","request":{"method":"GET","url":"http://localhost:8081/api/courses"}},
+    {"name":"Create Course","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"code\":\"CS101\",\"title\":\"Data Structures\"}"},"url":"http://localhost:8081/api/courses"}},
+    {"name":"List Student Marks","request":{"method":"GET","url":"http://localhost:8081/api/marks/student/1"}}
+  ]
+}

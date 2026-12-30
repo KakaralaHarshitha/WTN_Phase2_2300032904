@@ -1,0 +1,22 @@
+CREATE DATABASE IF NOT EXISTS student_management;
+USE student_management;
+CREATE TABLE IF NOT EXISTS students (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  department VARCHAR(100) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS courses (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  code VARCHAR(30) NOT NULL UNIQUE,
+  title VARCHAR(150) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS marks (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  student_id BIGINT NOT NULL,
+  course_id BIGINT NOT NULL,
+  score INT NOT NULL,
+  UNIQUE KEY uq_student_course(student_id, course_id),
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  FOREIGN KEY (course_id) REFERENCES courses(id)
+);

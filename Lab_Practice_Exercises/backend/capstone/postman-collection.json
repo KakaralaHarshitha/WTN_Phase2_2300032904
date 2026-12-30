@@ -1,0 +1,255 @@
+{
+  "info": {
+    "name": "Wipro Backend Capstone",
+    "description": "Ordered JWT, role, and Student/Course/Marks CRUD checks via the Gateway. Set baseUrl to the running Gateway (default 8080; use 8090 for the latest alternate-port run). Kafka delivery requires a live broker and is not asserted by this collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8080"},
+    {"key": "token", "value": ""},
+    {"key": "studentToken", "value": ""},
+    {"key": "facultyToken", "value": ""},
+    {"key": "studentId", "value": ""},
+    {"key": "courseId", "value": ""},
+    {"key": "markId", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Login as admin",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"username\":\"admin\",\"password\":\"admin-dev-only\"}"},
+        "url": "{{baseUrl}}/api/auth/login",
+        "auth": {"type": "noauth"}
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Admin login succeeds', () => pm.response.to.have.status(200));",
+        "pm.collectionVariables.set('token', pm.response.json().accessToken);"
+      ]}}]
+    },
+    {
+      "name": "Unauthenticated request is rejected",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/students", "auth": {"type": "noauth"}},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Missing token is rejected', () => pm.response.to.have.status(401));"
+      ]}}]
+    },
+    {
+      "name": "Create student",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"name\":\"Postman Student\",\"email\":\"{{studentEmail}}\"}"},
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {"listen": "prerequest", "script": {"type": "text/javascript", "exec": [
+          "pm.collectionVariables.set('studentEmail', `postman-${Date.now()}-${pm.variables.replaceIn('{{$guid}}')}@example.test`);"
+        ]}},
+        {"listen": "test", "script": {"type": "text/javascript", "exec": [
+          "pm.test('Student is created', () => pm.response.to.have.status(201));",
+          "pm.collectionVariables.set('studentId', pm.response.json().id);"
+        ]}}
+      ]
+    },
+    {
+      "name": "List students",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/students"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Student list is returned', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "Read student",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/students/{{studentId}}"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Student is returned', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "Update student",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"name\":\"Updated Postman Student\",\"email\":\"{{studentEmail}}\"}"},
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Student is updated', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "Create course",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"code\":\"{{courseCode}}\",\"title\":\"Postman Fundamentals\",\"credits\":4}"},
+        "url": "{{baseUrl}}/api/courses"
+      },
+      "event": [
+        {"listen": "prerequest", "script": {"type": "text/javascript", "exec": [
+          "const tag = pm.variables.replaceIn('{{$guid}}').replace(/-/g, '').substring(0, 10);",
+          "pm.collectionVariables.set('courseCode', `TN${tag}`);"
+        ]}},
+        {"listen": "test", "script": {"type": "text/javascript", "exec": [
+          "pm.test('Course is created', () => pm.response.to.have.status(201));",
+          "pm.collectionVariables.set('courseId', pm.response.json().id);"
+        ]}}
+      ]
+    },
+    {
+      "name": "List courses",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/courses"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Course list is returned', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "Read course",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/courses/{{courseId}}"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Course is returned', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "Update course",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"code\":\"{{courseCode}}\",\"title\":\"Updated Postman Fundamentals\",\"credits\":5}"},
+        "url": "{{baseUrl}}/api/courses/{{courseId}}"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Course is updated', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "Create mark (live Student/Course Feign lookups)",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"studentId\":{{studentId}},\"courseId\":{{courseId}},\"assessment\":\"Quiz 1\",\"score\":18,\"maxScore\":20}"},
+        "url": "{{baseUrl}}/api/marks"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Mark is created after reference checks', () => pm.response.to.have.status(201));",
+        "pm.collectionVariables.set('markId', pm.response.json().id);"
+      ]}}]
+    },
+    {
+      "name": "List marks",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/marks"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Marks are returned', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "Read mark",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/marks/{{markId}}"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Mark is returned', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "Update mark",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"studentId\":{{studentId}},\"courseId\":{{courseId}},\"assessment\":\"Updated Quiz 1\",\"score\":19,\"maxScore\":20}"},
+        "url": "{{baseUrl}}/api/marks/{{markId}}"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Mark is updated', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "Login as student",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"username\":\"student\",\"password\":\"student-dev-only\"}"},
+        "url": "{{baseUrl}}/api/auth/login",
+        "auth": {"type": "noauth"}
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Student login succeeds', () => pm.response.to.have.status(200));",
+        "pm.collectionVariables.set('studentToken', pm.response.json().accessToken);"
+      ]}}]
+    },
+    {
+      "name": "Student can read own marks",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/marks/student/1",
+        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{studentToken}}", "type": "string"}]}
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Student can read own marks', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "Student cannot read another record",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/marks/student/999999",
+        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{studentToken}}", "type": "string"}]}
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Student is forbidden from another record', () => pm.response.to.have.status(403));"
+      ]}}]
+    },
+    {
+      "name": "Login as faculty",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"username\":\"faculty\",\"password\":\"faculty-dev-only\"}"},
+        "url": "{{baseUrl}}/api/auth/login",
+        "auth": {"type": "noauth"}
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Faculty login succeeds', () => pm.response.to.have.status(200));",
+        "pm.collectionVariables.set('facultyToken', pm.response.json().accessToken);"
+      ]}}]
+    },
+    {
+      "name": "Faculty cannot create students",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"name\":\"Forbidden Faculty Student\",\"email\":\"faculty-{{$timestamp}}@example.test\"}"},
+        "url": "{{baseUrl}}/api/students",
+        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{facultyToken}}", "type": "string"}]}
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Faculty student write is forbidden', () => pm.response.to.have.status(403));"
+      ]}}]
+    },
+    {
+      "name": "Delete mark",
+      "request": {"method": "DELETE", "url": "{{baseUrl}}/api/marks/{{markId}}"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Mark is deleted', () => pm.response.to.have.status(204));"
+      ]}}]
+    },
+    {
+      "name": "Delete course",
+      "request": {"method": "DELETE", "url": "{{baseUrl}}/api/courses/{{courseId}}"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Course is deleted', () => pm.response.to.have.status(204));"
+      ]}}]
+    },
+    {
+      "name": "Delete student",
+      "request": {"method": "DELETE", "url": "{{baseUrl}}/api/students/{{studentId}}"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Student is deleted', () => pm.response.to.have.status(204));"
+      ]}}]
+    }
+  ]
+}
